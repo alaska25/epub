@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { InfoLink } from "./InfoModal.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
+import { useAuthModal } from "../context/AuthModalContext.jsx";
 // TIP: convert these to .webp (see scripts/compress-images.mjs) and change
 // the extensions below, e.g. "./images/29342.webp".
 import image29204 from "./images/29204.jpg";
@@ -281,6 +282,7 @@ const HIGHLIGHT_WORD =
 export default function HeroCarousel({ images = [] }) {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const { openRegister } = useAuthModal();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   // False until the first slide change. While false, slide 1 renders with NO
@@ -317,7 +319,7 @@ export default function HeroCarousel({ images = [] }) {
     // account" for signed-out visitors. Signed-in visitors see the usual link.
     secondaryCta:
       meta.key === "slide3" && guestSignupLabel
-        ? { label: guestSignupLabel, to: "/register" }
+        ? { label: guestSignupLabel, to: "/register", action: "register" }
         : { label: copy(meta, "secondaryCta"), to: meta.secondaryTo },
     // Phone: the same invitation as a small link under the main button.
     guestSignup: meta.key === "slide3" ? guestSignupLabel : null,
@@ -576,12 +578,13 @@ export default function HeroCarousel({ images = [] }) {
                   </InfoLink>
 
                   {s.guestSignup && (
-                    <InfoLink
-                      to="/register"
+                    <button
+                      type="button"
+                      onClick={openRegister}
                       className={`col-span-2 -mt-1 text-center text-sm font-semibold text-gold-300 underline-offset-4 hover:underline ${FOCUS_RING}`}
                     >
                       {s.guestSignup}
-                    </InfoLink>
+                    </button>
                   )}
                 </div>
               );
@@ -644,12 +647,22 @@ export default function HeroCarousel({ images = [] }) {
                         {s.primaryCta.label}
                         <ArrowIcon />
                       </InfoLink>
-                      <InfoLink
-                        to={s.secondaryCta.to}
-                        className={`rounded-full border border-ivory/25 bg-ivory/[0.04] px-8 py-4 text-center text-base font-semibold text-ivory/90 transition hover:border-gold-400/70 hover:bg-gold-500/10 hover:text-gold-300 active:scale-[0.98] ${FOCUS_RING}`}
-                      >
-                        {s.secondaryCta.label}
-                      </InfoLink>
+                      {s.secondaryCta.action === "register" ? (
+                        <button
+                          type="button"
+                          onClick={openRegister}
+                          className={`rounded-full border border-ivory/25 bg-ivory/[0.04] px-8 py-4 text-center text-base font-semibold text-ivory/90 transition hover:border-gold-400/70 hover:bg-gold-500/10 hover:text-gold-300 active:scale-[0.98] ${FOCUS_RING}`}
+                        >
+                          {s.secondaryCta.label}
+                        </button>
+                      ) : (
+                        <InfoLink
+                          to={s.secondaryCta.to}
+                          className={`rounded-full border border-ivory/25 bg-ivory/[0.04] px-8 py-4 text-center text-base font-semibold text-ivory/90 transition hover:border-gold-400/70 hover:bg-gold-500/10 hover:text-gold-300 active:scale-[0.98] ${FOCUS_RING}`}
+                        >
+                          {s.secondaryCta.label}
+                        </InfoLink>
+                      )}
                     </div>
                     {s.note && <p className="mt-4 text-sm text-ivory/70">{s.note}</p>}
                   </div>

@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import api from "../api/axios.js";
 import { useEffect, useRef, useState } from "react";
 import BackButton from "../components/BackButton.jsx";
+import PiPayButton from "../components/PiPayButton.jsx";
 
 // PayPal's JS SDK is loaded once and reused; this guards against loading
 // it twice if the Cart page mounts more than once in a session.
@@ -48,6 +49,10 @@ export default function Cart() {
   const buttonsContainerRef = useRef(null);
 
   const hasSelection = selectedItems.length > 0;
+
+  // What the ticked items add up to in US dollars. Only used to show an
+  // approximate price in Pi; the real amount is always worked out by the server.
+  const selectedUsd = selectedItems.reduce((sum, i) => sum + (i.isFree ? 0 : Number(i.price) || 0), 0);
 
   // PayPal's callbacks are created once, so they'd see stale data if they read
   // `selectedItems` directly. This ref always holds the latest ticked items...
@@ -252,6 +257,20 @@ export default function Cart() {
             <div className="max-w-xs">
               <div ref={buttonsContainerRef} />
               {!paypalReady && <p className="text-sm text-ivory/40">Loading PayPal…</p>}
+
+              {/* Pay with Pi: shows only when switched on in the server settings.
+                  After a paid order, only the items that were bought leave the cart. */}
+              <PiPayButton
+                className="mt-3"
+                bookIds={selectedItems.filter((i) => !isTemplateItem(i)).map((i) => i._id)}
+                templateIds={selectedItems.filter(isTemplateItem).map((i) => i._id)}
+                totalUsd={selectedUsd}
+                onPaid={(orderId, boughtIds) => {
+                  removeItems(boughtIds);
+                  navigate(`/checkout/success?order=${orderId}`);
+                }}
+              />
+
               <p className="mt-3 text-xs leading-relaxed text-ivory/50">
                 Secure payment with PayPal. Your purchase opens in your library right after payment.{" "}
                 <Link to="/refund-policy" className="underline underline-offset-2 hover:text-ivory/80">

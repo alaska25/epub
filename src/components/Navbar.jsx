@@ -67,7 +67,7 @@ export default function Navbar() {
   const { user, logout, isAdmin } = useAuth();
   const { items } = useCart();
   const { theme, toggleTheme } = useTheme();
-  const { openLogin } = useAuthModal();
+  const { openLogin, openRegister } = useAuthModal();
   const [query, setQuery] = useState("");
   const [menu, setMenu] = useState(null); // null | "lang" | "user"
   const [menuOpen, setMenuOpen] = useState(false); // mobile panel
@@ -190,9 +190,18 @@ export default function Navbar() {
     logout();
   };
 
+  // On the /login or /register page the form is already on screen, so the
+  // header buttons just scroll up instead of opening a second copy in a pop-up.
   const handleSignIn = () => {
     setMenuOpen(false);
+    if (pathname === "/login") return window.scrollTo({ top: 0, behavior: "smooth" });
     openLogin();
+  };
+
+  const handleRegister = () => {
+    setMenuOpen(false);
+    if (pathname === "/register") return window.scrollTo({ top: 0, behavior: "smooth" });
+    openRegister();
   };
 
   // withButton = the mobile style: always visible under the header, with a
@@ -374,12 +383,13 @@ export default function Navbar() {
                 <button type="button" onClick={handleSignIn} className={`${pill} ${pillIdle}`}>
                   {t("nav.signIn")}
                 </button>
-                <Link
-                  to="/register"
+                <button
+                  type="button"
+                  onClick={handleRegister}
                   className={`rounded-full bg-gold-500 px-4 py-2 text-sm font-semibold text-ink transition hover:bg-gold-400 ${ring}`}
                 >
                   {registerLabel}
-                </Link>
+                </button>
               </div>
             )}
           </div>
@@ -479,12 +489,13 @@ export default function Navbar() {
             ) : (
               // Signed out: a clear main button and a quieter one underneath.
               <div className="flex flex-col gap-2 p-1">
-                <Link
-                  to="/register"
+                <button
+                  type="button"
+                  onClick={handleRegister}
                   className={`flex w-full items-center justify-center rounded-xl bg-gold-500 py-3 text-sm font-semibold text-ink transition hover:bg-gold-400 ${ring}`}
                 >
                   {registerLabel}
-                </Link>
+                </button>
                 <button
                   type="button"
                   onClick={handleSignIn}

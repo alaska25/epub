@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import api from "../api/axios.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useCart } from "../context/CartContext.jsx";
+import { useAuthModal } from "../context/AuthModalContext.jsx";
 import StarRating from "../components/StarRating.jsx";
 import BackButton from "../components/BackButton.jsx";
 import { track, cartEvent } from "../utils/analytics.js";
@@ -33,6 +34,7 @@ export default function BookDetail() {
   const [claimingFree, setClaimingFree] = useState(false);
   const [claimError, setClaimError] = useState("");
   const { user } = useAuth();
+  const { openLogin, openRegister } = useAuthModal();
   const { items, addItem } = useCart();
   const navigate = useNavigate();
 
@@ -168,7 +170,7 @@ export default function BookDetail() {
   };
 
   const handleGetFree = async () => {
-    if (!user) return navigate("/login");
+    if (!user) return openRegister();
     setClaimError("");
     setClaimingFree(true);
     try {
@@ -332,13 +334,13 @@ export default function BookDetail() {
 
             {!user && (
               <p className="mt-6 text-sm text-ivory/60">
-                <Link to="/login" className="text-gold-400 hover:text-gold-300">
+                <button type="button" onClick={openLogin} className="text-gold-400 hover:text-gold-300">
                   {t("bookDetail.signInPrompt")}
-                </Link>{" "}
+                </button>{" "}
                 {t("bookDetail.orCreateAccount")}{" "}
-                <Link to="/register" className="text-gold-400 hover:text-gold-300">
+                <button type="button" onClick={openRegister} className="text-gold-400 hover:text-gold-300">
                   {t("bookDetail.createAccount")}
-                </Link>{" "}
+                </button>{" "}
                 {t("bookDetail.toAddToLibrary")}
               </p>
             )}
