@@ -94,7 +94,7 @@ export default function LoginForm({ onSuccess, onSwitchToRegister, onSwitchToFor
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             autoComplete="email"
-            placeholder="you@example.com"
+            placeholder="username@gmail.com"
             className="h-11 w-full rounded-xl border border-navy-700 bg-white/60 px-4 text-sm text-ivory placeholder:text-ivory/40 focus:border-gold-500 focus:outline-none focus:ring-2 focus:ring-gold-500/40"
           />
         </div>
