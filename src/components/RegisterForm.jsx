@@ -181,7 +181,7 @@ export default function RegisterForm({ onSuccess, onSwitchToLogin }) {
         autoComplete="email"
         autoCapitalize="none"
         spellCheck={false}
-        placeholder="you@example.com"
+        placeholder="username@gmail.com"
         valid={emailOk}
         error={emailError}
       />
